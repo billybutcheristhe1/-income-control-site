@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Revenue Engine – Subscription Revenue Simulator</title>
+<meta name="claude:search" content="Single-page site. A simulator for subscription (SaaS) businesses that turns visitors, conversion, price, churn and ad budget into 12-month revenue, LTV and payback time, plus a 90-day action plan. Works in light and dark themes.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg:#f6f7fb;--card:#fff;--tx:#12151f;--mu:#5b6275;--ac:#4f46e5;--ac2:#06b6d4;--bd:#e3e6ef;--ok:#059669;--bad:#dc2626;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0b0d14;--card:#141826;--tx:#eef0f7;--mu:#9aa3ba;--ac:#818cf8;--ac2:#22d3ee;--bd:#252b3d;--ok:#34d399;--bad:#f87171}}
+:root[data-theme="dark"]{--bg:#0b0d14;--card:#141826;--tx:#eef0f7;--mu:#9aa3ba;--ac:#818cf8;--ac2:#22d3ee;--bd:#252b3d;--ok:#34d399;--bad:#f87171}
+*{box-sizing:border-box}html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.w{max-width:1000px;margin:0 auto;padding:0 20px}
+header.h{padding:72px 0 40px;text-align:center}
+.tag{display:inline-block;padding:4px 14px;border:1px solid var(--bd);border-radius:99px;color:var(--mu);font-size:13px}
+h1{font-size:clamp(30px,6vw,52px);line-height:1.1;margin:18px 0 14px;letter-spacing:-.02em}
+h1 span{background:linear-gradient(90deg,var(--ac),var(--ac2));-webkit-background-clip:text;background-clip:text;color:transparent}
+.lead{max-width:640px;margin:0 auto;color:var(--mu)}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:18px;padding:24px;margin:20px 0}
+h2{margin:0 0 16px;font-size:22px}
+.g{display:grid;gap:20px;grid-template-columns:1fr 1fr}
+@media(max-width:760px){.g{grid-template-columns:1fr}}
+label{display:flex;justify-content:space-between;font-size:14px;color:var(--mu);margin-top:14px}
+label b{color:var(--tx)}
+input[type=range]{width:100%;accent-color:var(--ac)}
+.k{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.m{border:1px solid var(--bd);border-radius:12px;padding:12px}
+.m small{color:var(--mu);display:block;font-size:12px}
+.m strong{font-size:20px}
+.ok{color:var(--ok)}.bad{color:var(--bad)}
+.ch{overflow-x:auto}
+svg{width:100%;min-width:420px;height:200px;display:block}
+ol{padding-left:20px;margin:0}li{margin:10px 0}
+.v{margin-top:14px;padding:12px 14px;border-radius:12px;background:color-mix(in srgb,var(--ac) 12%,transparent);font-size:14px}
+.sub{text-align:center}.sub p{color:var(--mu);max-width:520px;margin:0 auto 16px}
+.sub form{display:flex;gap:10px;max-width:480px;margin:0 auto;flex-wrap:wrap}
+.sub input[type=email]{flex:1 1 220px;padding:12px 14px;border-radius:12px;border:1px solid var(--bd);background:var(--bg);color:var(--tx);font:inherit}
+.sub button{padding:12px 22px;border:0;border-radius:12px;background:var(--ac);color:#fff;font:inherit;font-weight:600;cursor:pointer}
+.sub button:disabled{opacity:.6;cursor:default}
+.hp{position:absolute;left:-9999px}
+#fm{margin-top:12px;font-size:14px;min-height:20px}
+footer{padding:30px 0 50px;text-align:center;color:var(--mu);font-size:13px}
+</style>
+</head>
+<body>
+<div class="w">
+<header class="h">
+<span class="tag">A simulator that runs on real numbers</span>
+<h1>Revenue that grows on <span>math</span>, not dreams</h1>
+<p class="lead">Before you launch a subscription business, adjust visitors, conversion, price and churn. Instantly see your 12-month revenue, lifetime value per customer, and when your ad spend pays for itself.</p>
+</header>
+
+<section class="g">
+<div class="card">
+<h2>Your assumptions</h2>
+<label>Monthly visitors <b id="oV"></b></label><input type="range" id="V" min="500" max="500000" step="500" value="20000">
+<label>Visitor-to-customer conversion <b id="oC"></b></label><input type="range" id="C" min="0.2" max="8" step="0.1" value="2">
+<label>Monthly subscription price ($) <b id="oP"></b></label><input type="range" id="P" min="5" max="500" step="1" value="29">
+<label>Monthly churn <b id="oH"></b></label><input type="range" id="H" min="1" max="30" step="0.5" value="6">
+<label>Monthly ad/marketing budget ($) <b id="oS"></b></label><input type="range" id="S" min="0" max="50000" step="100" value="6000">
+</div>
+<div class="card">
+<h2>Results</h2>
+<div class="k">
+<div class="m"><small>Month-12 monthly revenue</small><strong id="r1"></strong></div>
+<div class="m"><small>12-month total net profit</small><strong id="r2"></strong></div>
+<div class="m"><small>Customer lifetime value (LTV)</small><strong id="r3"></strong></div>
+<div class="m"><small>Customer acquisition cost (CAC)</small><strong id="r4"></strong></div>
+<div class="m"><small>LTV / CAC</small><strong id="r5"></strong></div>
+<div class="m"><small>Payback period</small><strong id="r6"></strong></div>
+</div>
+<div class="v" id="vd"></div>
+</div>
+</section>
+
+<section class="card">
+<h2>Monthly revenue over 12 months</h2>
+<div class="ch"><svg id="sv" viewBox="0 0 600 200" role="img" aria-label="Monthly revenue chart"></svg></div>
+</section>
+
+<section class="card">
+<h2>90-day action plan</h2>
+<ol>
+<li><b>Weeks 1–2:</b> Pick one painful problem, talk to 10 potential customers, and pre-sell (no building before someone pays).</li>
+<li><b>Weeks 3–6:</b> Ship the smallest working product and win your first 20 paying customers through direct outreach.</li>
+<li><b>Weeks 7–10:</b> Learn why each customer leaves and bring monthly churn below 6%.</li>
+<li><b>Weeks 11–13:</b> If LTV/CAC is above 3, raise the ad budget gradually; if not, do not.</li>
+</ol>
+</section>
+<section class="card sub">
+<h2>Get new tools and playbooks</h2>
+<p>Leave your email to hear when new calculators and step-by-step guides for subscription businesses go live. No spam, unsubscribe any time.</p>
+<form name="subscribe" method="POST" data-netlify="true" netlify-honeypot="bot-field" id="sf">
+<input type="hidden" name="form-name" value="subscribe">
+<p class="hp"><label>Do not fill this out: <input name="bot-field"></label></p>
+<input type="email" name="email" placeholder="you@example.com" required aria-label="Email address">
+<button type="submit" id="sb">Notify me</button>
+</form>
+<div id="fm" role="status"></div>
+</section>
+<footer>This page is a calculator. Results depend only on the assumptions you enter and are not a guarantee of revenue.</footer>
+</div>
+<script>
+(function(){
+var $=function(i){return document.getElementById(i)};
+var f=new Intl.NumberFormat('en-US',{maximumFractionDigits:0});
+var t=function(n){return '$'+f.format(n)};
+function run(){
+var V=+$('V').value,C=+$('C').value/100,P=+$('P').value,H=+$('H').value/100,S=+$('S').value;
+$('oV').textContent=f.format(V);$('oC').textContent='%'+(C*100).toFixed(1);$('oP').textContent=t(P);$('oH').textContent='%'+(H*100).toFixed(1);$('oS').textContent=t(S);
+var N=V*C,cust=0,profit=0,mrr=[];
+for(var m=0;m<12;m++){cust=cust*(1-H)+N;var rev=cust*P;mrr.push(rev);profit+=rev*0.9-S;}
+var cac=N>0?S/N:0,ltv=P*0.9/H,ratio=cac>0?ltv/cac:0,pay=cac>0?cac/(P*0.9):0;
+$('r1').textContent=t(mrr[11]);
+$('r2').textContent=t(profit);$('r2').className=profit>=0?'ok':'bad';
+$('r3').textContent=t(ltv);$('r4').textContent=t(cac);
+$('r5').textContent=cac>0?ratio.toFixed(1)+'x':'–';$('r5').className=ratio>=3?'ok':'bad';
+$('r6').textContent=cac>0?pay.toFixed(1)+' mo':'–';
+var msg;
+if(S===0)msg='Ad budget is zero: all traffic is assumed organic, so CAC cannot be calculated.';
+else if(ratio>=3&&pay<=12)msg='Healthy model: LTV/CAC is above 3 and payback is under 12 months. Raising the budget gradually makes sense.';
+else if(ratio>=1)msg='Borderline model: profitable but fragile. Reduce churn or raise the price, then scale.';
+else msg='Losing model: each customer costs more than they earn. Fix conversion, price or churn before scaling.';
+$('vd').textContent=msg+' (A simple 10% cost share for payment fees is assumed, before tax.)';
+var mx=Math.max.apply(null,mrr)||1,s='',w=600/12;
+for(var i=0;i<12;i++){var h=Math.max(2,mrr[i]/mx*150),x=i*w+8;
+s+='<rect x="'+x+'" y="'+(170-h)+'" width="'+(w-16)+'" height="'+h+'" rx="5" fill="var(--ac)" opacity="'+(0.45+0.55*i/11)+'"/>';
+s+='<text x="'+(x+(w-16)/2)+'" y="190" text-anchor="middle" font-size="11" fill="var(--mu)">'+(i+1)+'</text>';}
+$('sv').innerHTML=s;
+}
+var sf=$('sf');
+sf.addEventListener('submit',function(e){
+e.preventDefault();
+var b=$('sb'),m=$('fm');b.disabled=true;m.textContent='Sending…';
+var body=new URLSearchParams(new FormData(sf)).toString();
+fetch('/',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:body})
+.then(function(r){if(!r.ok)throw 0;m.textContent='Thanks! You’re on the list.';m.className='ok';sf.reset();})
+.catch(function(){m.textContent='Something went wrong. Please try again.';m.className='bad';b.disabled=false;});
+});
+['V','C','P','H','S'].forEach(function(i){$(i).addEventListener('input',run)});
+run();
+})();
+</script>
+<!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "4c65f23561fc4393817c031dddc3359e"}'></script><!-- End Cloudflare Web Analytics -->
+</body>
+</html>
